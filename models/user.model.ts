@@ -2,11 +2,6 @@ import mongoose, { Schema, model, models } from 'mongoose';
 
 const userSchema = new Schema(
   {
-    loginId: {
-      type: String,
-      unique: true,
-      index: true,
-    },
     companyId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Company',

@@ -33,7 +33,7 @@ const employeeSchema = new Schema(
     phone: {
       type: String,
       unique: true,
-      sparce: true,
+      sparse: true,
     },
     gender: {
       type: String,

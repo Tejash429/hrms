@@ -1,11 +1,6 @@
-import bcrypt from 'bcryptjs';
-import User from '@/models/user.model';
 import Employee from '@/models/employee.model';
 
-function generateEmployeeCode(
-  firstName: string,
-  lastName: string,
-  joininggDate: Date
-) {
-  const companyPrefix = 'OI';
+export async function generateEmployeeCode(companyId: string): Promise<string> {
+  const count = await Employee.countDocuments({ companyId });
+  return `EMP${String(count + 1).padStart(4, '0')}`;
 }

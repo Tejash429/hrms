@@ -8,43 +8,39 @@ export async function POST(req: Request) {
     await connectDB();
 
     const body = await req.json();
-    const { loginId, email, password } = body;
+    const { email, password } = body;
 
-    if (!password || (!loginId && !email)) {
-      return Response.json({
-        message: 'LoginId/Email and password are required',
-        status: 400,
-      });
+    if (!email || !password) {
+      return Response.json(
+        { message: 'Email and password are required' },
+        { status: 400 }
+      );
     }
 
-    const orConditions: Array<{ loginId?: string; email?: string }> = [];
-    if (loginId) orConditions.push({ loginId });
-    if (email) orConditions.push({ email: email.toLowerCase().trim() });
-
-    const user = await User.findOne(
-      orConditions.length > 0 ? { $or: orConditions } : {},
-    ).select('+password');
+    const user = await User.findOne({
+      email: email.toLowerCase().trim(),
+    }).select('+password');
 
     if (!user) {
-      return Response.json({
-        message: 'Invalid Credentials',
-        status: 401,
-      });
+      return Response.json(
+        { message: 'Invalid Credentials' },
+        { status: 401 }
+      );
     }
     if (!user.isActive) {
-      return Response.json({
-        message: 'Account is Deactivated',
-        status: 403,
-      });
+      return Response.json(
+        { message: 'Account is Deactivated' },
+        { status: 403 }
+      );
     }
 
     const isPassword = await bcrypt.compare(password, user.password);
 
     if (!isPassword) {
-      return Response.json({
-        messgae: 'Invlaid Credentials',
-        status: 401,
-      });
+      return Response.json(
+        { message: 'Invalid Credentials' },
+        { status: 401 }
+      );
     }
 
     const token = jwt.sign(
@@ -64,25 +60,22 @@ export async function POST(req: Request) {
     const userResponse = {
       id: user._id,
       email: user.email,
-      loginId: user.loginId,
       role: user.role,
     };
 
     return Response.json(
       {
-        message: 'Login Successfull',
+        message: 'Login Successful',
         token,
         user: userResponse,
       },
-      {
-        status: 200,
-      },
+      { status: 200 }
     );
   } catch (error) {
     console.log('Login Error', error);
-    return Response.json({
-      messgae: 'Internal Server Error',
-      status: 500,
-    });
+    return Response.json(
+      { message: 'Internal Server Error' },
+      { status: 500 }
+    );
   }
 }
